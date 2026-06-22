@@ -148,8 +148,7 @@
             pointer-events: auto;
         }
 
-        /* ===== МЕСТО ДЛЯ КАРТИНКИ СУЩЕСТВА =====
-           ВАЖНО: здесь вы замените placeholder на свою картинку */
+        /* ===== МЕСТО ДЛЯ КАРТИНКИ СУЩЕСТВА ===== */
         .creature-image {
             width: 200px;
             height: 150px;
@@ -325,23 +324,6 @@
             opacity: 0.5;
             margin-top: 10px;
         }
-
-        /* ===== PLACEHOLDER-СТИЛЬ (пока нет картинки) =====
-           Удаляйте этот класс, когда добавите свою картинку */
-        .placeholder {
-            background: rgba(79, 195, 247, 0.1);
-            border: 2px dashed rgba(79, 195, 247, 0.4);
-            border-radius: 10px;
-            color: #4FC3F7;
-            font-size: 11px;
-            text-align: center;
-            padding: 10px;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
     </style>
 </head>
 <body>
@@ -370,15 +352,7 @@
         <!-- 🐬 ДЕЛЬФИН - обитает на глубине 0-50м -->
         <div class="creature swim-right" style="top: 150px; left: 10%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: ДЕЛЬФИН                          ║
-                    ║  Замените блок <div class="placeholder"> ниже на:         ║
-                    ║  <img src="images/dolphin.svg" alt="Дельфин">             ║
-                    ║  Рекомендуемый размер: 200x150px, формат SVG или PNG      ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🐬<br>Дельфин<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gdm6Gfpxbf6H34doZkzBzQyTHIgwTZjq3OTMaCFcN.png" alt="Дельфин">
             </div>
             <div class="creature-info">
                 <div class="name">Дельфин-афалина</div>
@@ -391,13 +365,7 @@
         <!-- 🐢 МОРСКАЯ ЧЕРЕПАХА - 0-100м -->
         <div class="creature swim-slow" style="top: 400px; left: 60%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: МОРСКАЯ ЧЕРЕПАХА                  ║
-                    ║  <img src="images/turtle.svg" alt="Черепаха">             ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🐢<br>Черепаха<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gIbsKeQxIE13oRcDNK63yt9P8aZjEAc2RMQtqQImw.png" alt="Черепаха">
             </div>
             <div class="creature-info">
                 <div class="name">Зелёная морская черепаха</div>
@@ -410,13 +378,7 @@
         <!-- 🪼 МЕДУЗА - 0-200м -->
         <div class="creature float" style="top: 700px; left: 30%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: МЕДУЗА                            ║
-                    ║  <img src="images/jellyfish.svg" alt="Медуза">            ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🪼<br>Медуза<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gClWR2VxfpohdPiaPG51dhWyDBLEvhsB1gDeYzpA7.png" alt="Медуза">
             </div>
             <div class="creature-info">
                 <div class="name">Медуза Хризаора</div>
@@ -429,13 +391,7 @@
         <!-- 🦈 АКУЛА - 0-200м -->
         <div class="creature swim-left" style="top: 1000px; left: 50%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: АКУЛА                             ║
-                    ║  <img src="images/shark.svg" alt="Акула">                 ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🦈<br>Акула<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gTCYydqxjepSc1RVlWEUhuaES1IGSiYJXYDg3b0Fo.png" alt="Акула">
             </div>
             <div class="creature-info">
                 <div class="name">Акула Мако</div>
@@ -452,14 +408,7 @@
         <!-- 🐡 РЫБА-УДИЛЬЩИК - 500-2000м -->
         <div class="creature swim-slow glow-blue" style="top: 2200px; left: 25%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: РЫБА-УДИЛЬЩИК                     ║
-                    ║  <img src="images/anglerfish.svg" alt="Рыба-удильщик">    ║
-                    ║  Совет: добавьте светящуюся приманку на голове!           ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🐡<br>Удильщик<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gHGsPj9xUWJUfCTVWwcPknUkNzd2tERmkUTg2PCas.png" alt="Рыба-удильщик">
             </div>
             <div class="creature-info">
                 <div class="name">Рыба-удильщик</div>
@@ -472,13 +421,7 @@
         <!-- 🦑 КАЛЬМАР - 300-1000м -->
         <div class="creature float" style="top: 2800px; left: 65%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: КАЛЬМАР                           ║
-                    ║  <img src="images/squid.svg" alt="Кальмар">               ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🦑<br>Кальмар<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gV2hDAVxUjScZzYzFpul0dVBWdsTERZkgrprm2Qdz.png" alt="Большой кальмар">
             </div>
             <div class="creature-info">
                 <div class="name">Кальмар Гонатикус</div>
@@ -491,14 +434,7 @@
         <!-- ✨ СВЕТЯЩИЕСЯ АНЧОУСЫ - 200-800м -->
         <div class="creature swim-right glow-green" style="top: 3400px; left: 15%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: СВЕТЯЩИЕСЯ АНЧОУСЫ                ║
-                    ║  <img src="images/lanternfish.svg" alt="Анчоусы">         ║
-                    ║  Совет: нарисуйте стайку из 5-7 маленьких рыбок           ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">✨<br>Анчоусы<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gMuWPOwxUQO1ltu6OJ9sgmghQfsbHS699tLJ9tou1.jpg" alt="Анчоусы">
             </div>
             <div class="creature-info">
                 <div class="name">Светящиеся анчоусы</div>
@@ -515,14 +451,7 @@
         <!-- 🦑 ГИГАНТСКИЙ КАЛЬМАР - 1000-3000м -->
         <div class="creature swim-slow glow-red" style="top: 4500px; left: 20%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: ГИГАНТСКИЙ КАЛЬМАР                ║
-                    ║  <img src="images/giant-squid.svg" alt="Гигантский кальмар"> ║
-                    ║  Совет: размер картинки можно увеличить до 300x250px      ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🦑<br>Гигантский<br>кальмар<br>(300x250px)</div>
+                <img src="https://s10.iimage.su/s/22/gV2hDAVxUjScZzYzFpul0dVBWdsTERZkgrprm2Qdz.png" alt="Гигантский кальмар">
             </div>
             <div class="creature-info">
                 <div class="name">Гигантский кальмар</div>
@@ -535,13 +464,7 @@
         <!-- 🐟 РЫБА-ТОПОРик - 1500-3000м -->
         <div class="creature swim-left glow-blue" style="top: 5500px; left: 55%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: РЫБА-ТОПОРик                      ║
-                    ║  <img src="images/hatchetfish.svg" alt="Рыба-топорик">    ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🐟<br>Рыба-топорик<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/g8cGTwtxqiATYdKzdEDmtgSWhzpqL6geW8vyPAkk2.jpg" alt="Рыба-топорик">
             </div>
             <div class="creature-info">
                 <div class="name">Рыба-топорик</div>
@@ -554,14 +477,7 @@
         <!-- 🐍 РЫБА-ГАДЮКА - 2000-4000м -->
         <div class="creature swim-slow glow-red" style="top: 6500px; left: 35%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: РЫБА-ГАДЮКА                       ║
-                    ║  <img src="images/viperfish.svg" alt="Рыба-гадюка">       ║
-                    ║  Совет: нарисуйте огромные клыки!                         ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🐍<br>Рыба-гадюка<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gCLzhzIxSCcTBuYbOnRRhasc0YuvzOyc68YAhzpBr.jpg" alt="Рыба-гадюка">
             </div>
             <div class="creature-info">
                 <div class="name">Рыба-гадюка</div>
@@ -578,13 +494,7 @@
         <!-- 🥒 МОРСКОЙ ОГУРЕЦ (ГОЛОТУРИЯ) - 4000-6000м -->
         <div class="creature" style="top: 8000px; left: 40%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: ГОЛОТУРИЯ                         ║
-                    ║  <img src="images/sea-cucumber.svg" alt="Голотурия">      ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🥒<br>Голотурия<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gzglSAAxZ45wQodnrZ2HMYUzTBb8dY3YNg5fY3zep.jpg" alt="Голотурия">
             </div>
             <div class="creature-info">
                 <div class="name">Глубоководная голотурия</div>
@@ -597,14 +507,7 @@
         <!-- 👻 ПРИЗРАЧНАЯ РЫБА - 5000-8000м -->
         <div class="creature swim-slow" style="top: 9000px; left: 60%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: ПРИЗРАЧНАЯ РЫБА                   ║
-                    ║  <img src="images/ghost-fish.svg" alt="Призрачная рыба">  ║
-                    ║  Совет: сделайте полупрозрачное тело!                     ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">👻<br>Призрачная<br>рыба<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gixZ8H1xV4pfAgY5pENKRyJzMRWaH0a6heC3g9QAB.jpg" alt="Призрачная рыба">
             </div>
             <div class="creature-info">
                 <div class="name">Призрачная рыба</div>
@@ -621,13 +524,7 @@
         <!-- 🦐 ГИГАНТСКАЯ АМФИПОДА - 7000-10000м -->
         <div class="creature float glow-green" style="top: 10000px; left: 25%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: ГИГАНТСКАЯ АМФИПОДА               ║
-                    ║  <img src="images/amphipod.svg" alt="Амфипода">           ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🦐<br>Амфипода<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gvx1vnlxzjsBdEwcq36KuRG7ndjETKdIimzOU9z6D.jpg" alt="Амфипод">
             </div>
             <div class="creature-info">
                 <div class="name">Alicella gigantea</div>
@@ -640,14 +537,7 @@
         <!-- 🔬 КСЕНОФИАФОРА - 8000-10000м -->
         <div class="creature" style="top: 10500px; left: 55%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: КСЕНОФИАФОРА                      ║
-                    ║  <img src="images/xenophyophore.svg" alt="Ксенофиофора">  ║
-                    ║  Совет: это одноклеточный организм, нарисуйте как комок   ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🔬<br>Ксенофиофора<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/geUMrCbxYLwOY4L9YnlXjrARNnLOFCFNksrnEnQ1n.jpg" alt="Ксенофиофора">
             </div>
             <div class="creature-info">
                 <div class="name">Ксенофиофора</div>
@@ -660,14 +550,7 @@
         <!-- 🐠 MARIANA SNAILFISH - 10700-10928м -->
         <div class="creature swim-slow glow-blue" style="top: 11000px; left: 40%;">
             <div class="creature-image">
-                <!-- 
-                    ╔════════════════════════════════════════════════════════════╗
-                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: MARIANA SNAILFISH                 ║
-                    ║  <img src="images/mariana-snailfish.svg" alt="Snailfish"> ║
-                    ║  САМАЯ ГЛУБОКОВОДНАЯ РЫБА В МИРЕ!                         ║
-                    ╚════════════════════════════════════════════════════════════╝
-                -->
-                <div class="placeholder">🐠<br>Mariana<br>Snailfish<br>(200x150px)</div>
+                <img src="https://s10.iimage.su/s/22/gzlh9hJxP84ZiN2dJIKdLCsYzARw135y6RFQ2KmDe.jpg" alt="Mariana Snailfish">
             </div>
             <div class="creature-info">
                 <div class="name">Mariana Snailfish</div>
