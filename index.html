@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Погружение в Марианскую впадину</title>
+    <style>
+        /* ===== СБРОС БАЗОВЫХ СТИЛЕЙ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #000;
+        }
+
+        /* ===== ОСНОВНОЙ КОНТЕЙНЕР ОКЕАНА =====
+           Высота 12000px = 12000 метров глубины
+           1 пиксель прокрутки = 1 метр глубины */
+        .ocean {
+            position: relative;
+            width: 100%;
+            height: 12000px;
+            /* Градиент глубины: от светло-голубого (поверхность) до абсолютной черноты (бездна) */
+            background: linear-gradient(
+                to bottom,
+                #4FC3F7 0px,        /* Поверхность - ярко-голубой */
+                #0288D1 200px,      /* Мелководье */
+                #01579B 800px,      /* Верхний слой */
+                #003566 1500px,     /* Сумеречная зона */
+                #001D3D 3000px,     /* Полночная зона */
+                #000B1F 5000px,     /* Абиссаль */
+                #000510 7000px,     /* Глубокая абиссаль */
+                #000208 9000px,     /* Хадопелагиаль */
+                #000005 10500px,    /* Перед бездной */
+                #000000 11500px     /* Абсолютная тьма */
+            );
+        }
+
+        /* ===== ФИКСИРОВАННЫЙ ИНДИКАТОР ГЛУБИНЫ =====
+           Всегда виден при прокрутке */
+        .depth-indicator {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: #4FC3F7;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-family: 'Courier New', monospace;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            text-align: center;
+            min-width: 220px;
+        }
+
+        .depth-indicator .label {
+            font-size: 11px;
+            opacity: 0.7;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .depth-indicator .value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .depth-indicator .zone {
+            font-size: 12px;
+            color: #FFD54F;
+            margin-top: 5px;
+        }
+
+        /* ===== ПУЗЫРЬКИ - поднимаются вверх ===== */
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.1));
+            border-radius: 50%;
+            pointer-events: none;
+            animation: rise linear infinite;
+        }
+
+        @keyframes rise {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.3; }
+            100% {
+                transform: translateY(-100vh) translateX(30px);
+                opacity: 0;
+            }
+        }
+
+        /* ===== ЧАСТИЦЫ (планктон, взвесь) ===== */
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: drift linear infinite;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, -30px); }
+        }
+
+        /* ===== СОЛНЦЕ И СВЕТОВЫЕ ЛУЧИ ===== */
+        .sun {
+            position: absolute;
+            top: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, #fff, #FFD54F, transparent);
+            border-radius: 50%;
+            filter: blur(15px);
+        }
+
+        .light-rays {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 800px;
+            background: 
+                linear-gradient(170deg, transparent 40%, rgba(255,255,255,0.1) 41%, transparent 42%),
+                linear-gradient(190deg, transparent 40%, rgba(255,255,255,0.08) 41%, transparent 42%);
+            pointer-events: none;
+        }
+
+        /* ===== КОНТЕЙНЕР ДЛЯ КАЖДОГО СУЩЕСТВА ===== */
+        .creature {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: auto;
+        }
+
+        /* ===== МЕСТО ДЛЯ КАРТИНКИ СУЩЕСТВА =====
+           ВАЖНО: здесь вы замените placeholder на свою картинку */
+        .creature-image {
+            width: 200px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Стиль для ваших картинок */
+        .creature-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            /* Убираем фон у картинок, чтобы они органично вписывались */
+            background: transparent;
+        }
+
+        /* ===== ПОДПИСЬ СУЩЕСТВА ===== */
+        .creature-info {
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 10px;
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            backdrop-filter: blur(5px);
+            min-width: 200px;
+        }
+
+        .creature-info .name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #4FC3F7;
+            margin-bottom: 3px;
+        }
+
+        .creature-info .latin {
+            font-size: 12px;
+            color: #aaa;
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+
+        .creature-info .depth {
+            font-size: 13px;
+            color: #FFD54F;
+            margin-bottom: 3px;
+        }
+
+        .creature-info .description {
+            font-size: 11px;
+            color: #ccc;
+            line-height: 1.4;
+        }
+
+        /* ===== АНИМАЦИИ ПЛАВАНИЯ ===== */
+        .swim-right {
+            animation: swimRight 25s linear infinite;
+        }
+
+        .swim-left {
+            animation: swimLeft 30s linear infinite;
+        }
+
+        .swim-slow {
+            animation: swimSlow 40s linear infinite;
+        }
+
+        .float {
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes swimRight {
+            0% { transform: translateX(-300px); }
+            100% { transform: translateX(calc(100vw + 300px)); }
+        }
+
+        @keyframes swimLeft {
+            0% { transform: translateX(calc(100vw + 300px)); }
+            100% { transform: translateX(-300px); }
+        }
+
+        @keyframes swimSlow {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(50px) translateY(-20px); }
+            50% { transform: translateX(100px) translateY(0); }
+            75% { transform: translateX(50px) translateY(20px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-25px); }
+        }
+
+        /* ===== ЭФФЕКТ СВЕЧЕНИЯ ДЛЯ ГЛУБОКОВОДНЫХ СУЩЕСТВ ===== */
+        .glow-blue {
+            filter: drop-shadow(0 0 15px #4FC3F7) drop-shadow(0 0 30px #4FC3F7);
+        }
+
+        .glow-green {
+            filter: drop-shadow(0 0 15px #66BB6A) drop-shadow(0 0 30px #66BB6A);
+        }
+
+        .glow-red {
+            filter: drop-shadow(0 0 15px #EF5350) drop-shadow(0 0 30px #EF5350);
+        }
+
+        /* ===== ПОДСКАЗКА ДЛЯ ПОЛЬЗОВАТЕЛЯ ===== */
+        .hint {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 1000;
+            animation: hintPulse 2s ease-in-out infinite;
+            border: 1px solid rgba(79, 195, 247, 0.3);
+        }
+
+        @keyframes hintPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        /* ===== ДНО МАРИАНСКОЙ ВПАДИНЫ ===== */
+        .trench-floor {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(to bottom, transparent, #0a0a0a 40%, #000);
+            pointer-events: none;
+        }
+
+        /* ===== ФИНАЛЬНАЯ ТАБЛИЧКА НА ДНЕ ===== */
+        .final-marker {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: #4FC3F7;
+            font-family: 'Courier New', monospace;
+        }
+
+        .final-marker .title {
+            font-size: 14px;
+            opacity: 0.7;
+            letter-spacing: 3px;
+        }
+
+        .final-marker .name {
+            font-size: 26px;
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 0 0 20px #4FC3F7;
+        }
+
+        .final-marker .depth-value {
+            font-size: 20px;
+            color: #FFD54F;
+        }
+
+        .final-marker .subtitle {
+            font-size: 12px;
+            opacity: 0.5;
+            margin-top: 10px;
+        }
+
+        /* ===== PLACEHOLDER-СТИЛЬ (пока нет картинки) =====
+           Удаляйте этот класс, когда добавите свою картинку */
+        .placeholder {
+            background: rgba(79, 195, 247, 0.1);
+            border: 2px dashed rgba(79, 195, 247, 0.4);
+            border-radius: 10px;
+            color: #4FC3F7;
+            font-size: 11px;
+            text-align: center;
+            padding: 10px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ИНДИКАТОР ГЛУБИНЫ ===== -->
+    <div class="depth-indicator">
+        <div class="label">ГЛУБИНА</div>
+        <div class="value"><span id="depthValue">0</span> м</div>
+        <div class="zone" id="zoneName">Поверхность</div>
+    </div>
+
+    <!-- ===== ПОДСКАЗКА ===== -->
+    <div class="hint" id="hint">⬇ Прокручивайте вниз для погружения ⬇</div>
+
+    <!-- ===== ОСНОВНОЙ ОКЕАН ===== -->
+    <div class="ocean" id="ocean">
+        
+        <!-- Солнце и световые лучи на поверхности -->
+        <div class="sun"></div>
+        <div class="light-rays"></div>
+
+        <!-- ============================================ -->
+        <!-- ГЛУБИНА 0-50м: ПОВЕРХНОСТЬ -->
+        <!-- ============================================ -->
+
+        <!-- 🐬 ДЕЛЬФИН - обитает на глубине 0-50м -->
+        <div class="creature swim-right" style="top: 150px; left: 10%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: ДЕЛЬФИН                          ║
+                    ║  Замените блок <div class="placeholder"> ниже на:         ║
+                    ║  <img src="images/dolphin.svg" alt="Дельфин">             ║
+                    ║  Рекомендуемый размер: 200x150px, формат SVG или PNG      ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🐬<br>Дельфин<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Дельфин-афалина</div>
+                <div class="latin">Tursiops truncatus</div>
+                <div class="depth">Глубина: 0-50 м</div>
+                <div class="description">Умное млекопитающее, живёт в верхних слоях океана</div>
+            </div>
+        </div>
+
+        <!-- 🐢 МОРСКАЯ ЧЕРЕПАХА - 0-100м -->
+        <div class="creature swim-slow" style="top: 400px; left: 60%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: МОРСКАЯ ЧЕРЕПАХА                  ║
+                    ║  <img src="images/turtle.svg" alt="Черепаха">             ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🐢<br>Черепаха<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Зелёная морская черепаха</div>
+                <div class="latin">Chelonia mydas</div>
+                <div class="depth">Глубина: 0-100 м</div>
+                <div class="description">Может задерживать дыхание до 5 часов</div>
+            </div>
+        </div>
+
+        <!-- 🪼 МЕДУЗА - 0-200м -->
+        <div class="creature float" style="top: 700px; left: 30%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: МЕДУЗА                            ║
+                    ║  <img src="images/jellyfish.svg" alt="Медуза">            ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🪼<br>Медуза<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Медуза Хризаора</div>
+                <div class="latin">Chrysaora fuscescens</div>
+                <div class="depth">Глубина: 0-200 м</div>
+                <div class="description">Щупальца достигают 30 метров в длину</div>
+            </div>
+        </div>
+
+        <!-- 🦈 АКУЛА - 0-200м -->
+        <div class="creature swim-left" style="top: 1000px; left: 50%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: АКУЛА                             ║
+                    ║  <img src="images/shark.svg" alt="Акула">                 ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🦈<br>Акула<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Акула Мако</div>
+                <div class="latin">Isurus oxyrinchus</div>
+                <div class="depth">Глубина: 0-200 м</div>
+                <div class="description">Самая быстрая акула, скорость до 74 км/ч</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ГЛУБИНА 200-1000м: СУМЕРЕЧНАЯ ЗОНА -->
+        <!-- ============================================ -->
+
+        <!-- 🐡 РЫБА-УДИЛЬЩИК - 500-2000м -->
+        <div class="creature swim-slow glow-blue" style="top: 2200px; left: 25%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: РЫБА-УДИЛЬЩИК                     ║
+                    ║  <img src="images/anglerfish.svg" alt="Рыба-удильщик">    ║
+                    ║  Совет: добавьте светящуюся приманку на голове!           ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🐡<br>Удильщик<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Рыба-удильщик</div>
+                <div class="latin">Ceratiidae</div>
+                <div class="depth">Глубина: 500-2000 м</div>
+                <div class="description">Светящаяся приманка привлекает добычу в темноте</div>
+            </div>
+        </div>
+
+        <!-- 🦑 КАЛЬМАР - 300-1000м -->
+        <div class="creature float" style="top: 2800px; left: 65%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: КАЛЬМАР                           ║
+                    ║  <img src="images/squid.svg" alt="Кальмар">               ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🦑<br>Кальмар<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Кальмар Гонатикус</div>
+                <div class="latin">Gonatus fabricii</div>
+                <div class="depth">Глубина: 300-1000 м</div>
+                <div class="description">Основная пища кашалотов и китов</div>
+            </div>
+        </div>
+
+        <!-- ✨ СВЕТЯЩИЕСЯ АНЧОУСЫ - 200-800м -->
+        <div class="creature swim-right glow-green" style="top: 3400px; left: 15%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: СВЕТЯЩИЕСЯ АНЧОУСЫ                ║
+                    ║  <img src="images/lanternfish.svg" alt="Анчоусы">         ║
+                    ║  Совет: нарисуйте стайку из 5-7 маленьких рыбок           ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">✨<br>Анчоусы<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Светящиеся анчоусы</div>
+                <div class="latin">Myctophidae</div>
+                <div class="depth">Глубина: 200-800 м</div>
+                <div class="description">Фотофоры на теле для маскировки от хищников</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ГЛУБИНА 1000-4000м: ПОЛНОЧНАЯ ЗОНА -->
+        <!-- ============================================ -->
+
+        <!-- 🦑 ГИГАНТСКИЙ КАЛЬМАР - 1000-3000м -->
+        <div class="creature swim-slow glow-red" style="top: 4500px; left: 20%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: ГИГАНТСКИЙ КАЛЬМАР                ║
+                    ║  <img src="images/giant-squid.svg" alt="Гигантский кальмар"> ║
+                    ║  Совет: размер картинки можно увеличить до 300x250px      ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🦑<br>Гигантский<br>кальмар<br>(300x250px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Гигантский кальмар</div>
+                <div class="latin">Architeuthis dux</div>
+                <div class="depth">Глубина: 1000-3000 м</div>
+                <div class="description">Длина до 18м, глаза диаметром 27см - самые большие в мире</div>
+            </div>
+        </div>
+
+        <!-- 🐟 РЫБА-ТОПОРик - 1500-3000м -->
+        <div class="creature swim-left glow-blue" style="top: 5500px; left: 55%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: РЫБА-ТОПОРик                      ║
+                    ║  <img src="images/hatchetfish.svg" alt="Рыба-топорик">    ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🐟<br>Рыба-топорик<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Рыба-топорик</div>
+                <div class="latin">Argyropelecus</div>
+                <div class="depth">Глубина: 1500-3000 м</div>
+                <div class="description">Светящиеся органы на брюхе для контр-освещения</div>
+            </div>
+        </div>
+
+        <!-- 🐍 РЫБА-ГАДЮКА - 2000-4000м -->
+        <div class="creature swim-slow glow-red" style="top: 6500px; left: 35%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: РЫБА-ГАДЮКА                       ║
+                    ║  <img src="images/viperfish.svg" alt="Рыба-гадюка">       ║
+                    ║  Совет: нарисуйте огромные клыки!                         ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🐍<br>Рыба-гадюка<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Рыба-гадюка</div>
+                <div class="latin">Chauliodus sloani</div>
+                <div class="depth">Глубина: 2000-4000 м</div>
+                <div class="description">Огромные клыки не помещаются в пасти</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ГЛУБИНА 4000-6000м: АБИССАЛЬ -->
+        <!-- ============================================ -->
+
+        <!-- 🥒 МОРСКОЙ ОГУРЕЦ (ГОЛОТУРИЯ) - 4000-6000м -->
+        <div class="creature" style="top: 8000px; left: 40%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: ГОЛОТУРИЯ                         ║
+                    ║  <img src="images/sea-cucumber.svg" alt="Голотурия">      ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🥒<br>Голотурия<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Глубоководная голотурия</div>
+                <div class="latin">Holothuroidea</div>
+                <div class="depth">Глубина: 4000-6000 м</div>
+                <div class="description">Питается органическим детритом на дне</div>
+            </div>
+        </div>
+
+        <!-- 👻 ПРИЗРАЧНАЯ РЫБА - 5000-8000м -->
+        <div class="creature swim-slow" style="top: 9000px; left: 60%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: ПРИЗРАЧНАЯ РЫБА                   ║
+                    ║  <img src="images/ghost-fish.svg" alt="Призрачная рыба">  ║
+                    ║  Совет: сделайте полупрозрачное тело!                     ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">👻<br>Призрачная<br>рыба<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Призрачная рыба</div>
+                <div class="latin">Pseudoliparis swirei</div>
+                <div class="depth">Глубина: 5000-8000 м</div>
+                <div class="description">Полупрозрачное тело, одна из самых глубоководных рыб</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ГЛУБИНА 6000-11000м: ХАДОПЕЛАГИАЛЬ (БЕЗДНА) -->
+        <!-- ============================================ -->
+
+        <!-- 🦐 ГИГАНТСКАЯ АМФИПОДА - 7000-10000м -->
+        <div class="creature float glow-green" style="top: 10000px; left: 25%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: ГИГАНТСКАЯ АМФИПОДА               ║
+                    ║  <img src="images/amphipod.svg" alt="Амфипода">           ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🦐<br>Амфипода<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Alicella gigantea</div>
+                <div class="latin">Alicella gigantea</div>
+                <div class="depth">Глубина: 7000-10000 м</div>
+                <div class="description">Длина до 34см, крупнейший ракообразный абиссали</div>
+            </div>
+        </div>
+
+        <!-- 🔬 КСЕНОФИАФОРА - 8000-10000м -->
+        <div class="creature" style="top: 10500px; left: 55%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: КСЕНОФИАФОРА                      ║
+                    ║  <img src="images/xenophyophore.svg" alt="Ксенофиофора">  ║
+                    ║  Совет: это одноклеточный организм, нарисуйте как комок   ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🔬<br>Ксенофиофора<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Ксенофиофора</div>
+                <div class="latin">Xenophyophorea</div>
+                <div class="depth">Глубина: 8000-10000 м</div>
+                <div class="description">Гигантский одноклеточный организм до 20см</div>
+            </div>
+        </div>
+
+        <!-- 🐠 MARIANA SNAILFISH - 10700-10928м -->
+        <div class="creature swim-slow glow-blue" style="top: 11000px; left: 40%;">
+            <div class="creature-image">
+                <!-- 
+                    ╔════════════════════════════════════════════════════════════╗
+                    ║  🖼️ МЕСТО ДЛЯ КАРТИНКИ: MARIANA SNAILFISH                 ║
+                    ║  <img src="images/mariana-snailfish.svg" alt="Snailfish"> ║
+                    ║  САМАЯ ГЛУБОКОВОДНАЯ РЫБА В МИРЕ!                         ║
+                    ╚════════════════════════════════════════════════════════════╝
+                -->
+                <div class="placeholder">🐠<br>Mariana<br>Snailfish<br>(200x150px)</div>
+            </div>
+            <div class="creature-info">
+                <div class="name">Mariana Snailfish</div>
+                <div class="latin">Pseudoliparis swirei</div>
+                <div class="depth">Глубина: 10700-10928 м</div>
+                <div class="description">САМАЯ ГЛУБОКОВОДНАЯ РЫБА В МИРЕ! Обитает в Бездне Челленджера</div>
+            </div>
+        </div>
+
+        <!-- ===== ДНО МАРИАНСКОЙ ВПАДИНЫ ===== -->
+        <div class="trench-floor"></div>
+
+        <!-- Финальная табличка на самом дне -->
+        <div class="final-marker">
+            <div class="title">МАРИАНСКАЯ ВПАДИНА</div>
+            <div class="name">Бездна Челленджера</div>
+            <div class="depth-value">10 994 м</div>
+            <div class="subtitle">Самое глубокое место на планете Земля</div>
+        </div>
+
+    </div>
+
+    <script>
+        // ===== ПОЛУЧАЕМ ЭЛЕМЕНТЫ СТРАНИЦЫ =====
+        const ocean = document.getElementById('ocean');
+        const depthValue = document.getElementById('depthValue');
+        const zoneName = document.getElementById('zoneName');
+        const hint = document.getElementById('hint');
+
+        // ===== ГЕНЕРАЦИЯ ПУЗЫРЬКОВ =====
+        // Создаём пузырьки, которые поднимаются вверх, создавая эффект подводного мира
+        function createBubbles() {
+            for (let i = 0; i < 35; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                // Случайный размер пузырька от 5 до 25 пикселей
+                const size = Math.random() * 20 + 5;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                // Случайная позиция по горизонтали
+                bubble.style.left = Math.random() * 100 + '%';
+                // Случайная начальная глубина (высота)
+                bubble.style.top = Math.random() * 12000 + 'px';
+                // Случайная длительность анимации подъёма
+                bubble.style.animationDuration = (Math.random() * 10 + 8) + 's';
+                // Случайная задержка перед началом анимации
+                bubble.style.animationDelay = (Math.random() * 10) + 's';
+                ocean.appendChild(bubble);
+            }
+        }
+
+        // ===== ГЕНЕРАЦИЯ ЧАСТИЦ (ПЛАНКТОН, ВЗВЕСЬ) =====
+        // Частицы становятся реже с глубиной, как в реальном океане
+        function createParticles() {
+            for (let i = 0; i < 100; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 3 + 1;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 12000 + 'px';
+                // Прозрачность уменьшается с глубиной - чем глубже, тем меньше частиц
+                const depth = parseFloat(particle.style.top);
+                const opacity = Math.max(0.05, 1 - depth / 8000);
+                particle.style.opacity = opacity;
+                particle.style.animationDuration = (Math.random() * 6 + 3) + 's';
+                particle.style.animationDelay = (Math.random() * 5) + 's';
+                ocean.appendChild(particle);
+            }
+        }
+
+        // ===== ОБНОВЛЕНИЕ ИНДИКАТОРА ГЛУБИНЫ =====
+        // При прокрутке страницы определяем текущую глубину и название зоны океана
+        function updateDepth() {
+            // Вычисляем текущую позицию прокрутки
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            // 1 пиксель прокрутки = 1 метр глубины
+            const depth = Math.min(11000, Math.floor(scrollTop));
+            
+            // Обновляем числовое значение глубины
+            depthValue.textContent = depth.toLocaleString('ru-RU');
+
+            // Определяем название зоны океана по глубине
+            let zone = '';
+            if (depth < 200) zone = '🌞 Эпипелагиаль (Солнечная зона)';
+            else if (depth < 1000) zone = '🌅 Мезопелагиаль (Сумеречная зона)';
+            else if (depth < 4000) zone = '🌑 Батипелагиаль (Полночная зона)';
+            else if (depth < 6000) zone = '⚫ Абиссопелагиаль (Абиссаль)';
+            else if (depth < 11000) zone = '💀 Хадопелагиаль (Бездна)';
+            else zone = '🏔️ Дно Бездны Челленджера';
+            
+            zoneName.textContent = zone;
+
+            // Скрываем подсказку после начала прокрутки
+            if (scrollTop > 100) {
+                hint.style.opacity = '0';
+                setTimeout(() => hint.style.display = 'none', 300);
+            }
+        }
+
+        // ===== СЛУШАТЕЛИ СОБЫТИЙ =====
+        // Обновляем глубину при прокрутке страницы
+        window.addEventListener('scroll', updateDepth);
+        // И при загрузке страницы
+        window.addEventListener('load', () => {
+            createBubbles();
+            createParticles();
+            updateDepth();
+        });
+    </script>
+</body>
+</html>
